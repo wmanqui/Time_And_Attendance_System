@@ -1,14 +1,112 @@
-import rateLimit from "express-rate-limit";
+/* ========================================================= */
+/* 📄 RATE LIMIT MIDDLEWARE                                  */
+/* ========================================================= */
 
 /**
- * 🚦 Limita cantidad de requests por IP
- * Evita ataques de spam o fuerza bruta
+ * Middleware global de limitación
+ * de solicitudes HTTP
+ *
+ * Responsabilidades:
+ *
+ * ✔ Limitar requests por IP
+ * ✔ Reducir ataques de fuerza bruta
+ * ✔ Evitar spam
+ * ✔ Mitigar abuso de endpoints
+ * ✔ Proteger login y API pública
+ *
+ * Librería utilizada:
+ *
+ * express-rate-limit
+ *
+ * Configuración actual:
+ *
+ * Ventana:
+ * 15 minutos
+ *
+ * Máximo:
+ * 100 requests
+ *
+ * Resultado:
+ *
+ * Si el usuario supera el límite:
+ *
+ * HTTP 429
+ *
+ * Respuesta:
+ *
+ * {
+ *   success:false,
+ *   message:
+ *   "Demasiadas solicitudes..."
+ * }
+ *
+ * Middleware aplicado en:
+ *
+ * app.ts
+ *
+ * app.use(apiLimiter)
  */
-export const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutos
-  max: 100, // máximo 100 requests por IP
+
+
+/* ========================================================= */
+/* 📦 IMPORTS                                                */
+/* ========================================================= */
+
+import rateLimit
+from "express-rate-limit";
+
+
+/* ========================================================= */
+/* 🚦 LIMITADOR GLOBAL                                       */
+/* ========================================================= */
+
+/**
+ * Limita cantidad
+ * de solicitudes
+ * por IP
+ */
+export const apiLimiter =
+rateLimit({
+
+  /**
+   * =====================================
+   * ⏱ Ventana de tiempo
+   * =====================================
+   *
+   * 15 minutos
+   */
+  windowMs:
+
+    15
+
+    *
+
+    60
+
+    *
+
+    1000,
+
+  /**
+   * =====================================
+   * 🔢 Máximo requests
+   * =====================================
+   *
+   * Permitidos por IP
+   */
+  max: 100,
+
+  /**
+   * =====================================
+   * 🚫 Respuesta bloqueo
+   * =====================================
+   */
   message: {
+
     success: false,
-    message: "Demasiadas solicitudes, intenta más tarde",
+
+    message:
+      "Demasiadas solicitudes, intenta más tarde",
   },
+
 });
