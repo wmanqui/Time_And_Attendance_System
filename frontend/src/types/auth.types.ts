@@ -1,28 +1,155 @@
+/* ========================================================= */
+/* 📄 AUTH TYPES                                              */
+/* ========================================================= */
+
 /**
- * 👤 Usuario autenticado
+ * Tipados compartidos
+ * para autenticación
+ *
+ * Utilizados por:
+ *
+ * ✔ Login
+ * ✔ AuthContext
+ * ✔ Dashboard
+ * ✔ Navbar
+ * ✔ Guards
+ * ✔ Admin
+ *
+ * Flujo:
+ *
+ * Backend
+ *
+ * ↓
+ *
+ * LoginResponse
+ *
+ * ↓
+ *
+ * AuthContext
+ *
+ * ↓
+ *
+ * AuthUser
+ */
+
+
+/* ========================================================= */
+/* 👤 USUARIO AUTENTICADO                                     */
+/* ========================================================= */
+
+/**
+ * Usuario recibido
+ * desde backend
+ *
+ * Ejemplo:
+ *
+ * {
+ *   id:1,
+ *   name:"Walter",
+ *   email:"x@gmail.com",
+ *   role:"admin"
+ * }
+ *
+ * ⚠ FUTURO:
+ *
+ * name probablemente
+ * migrará hacia:
+ *
+ * User
+ * ↓
+ * Employee
+ * ↓
+ * name
  */
 export interface AuthUser {
 
-  id: number;
+  /**
+   * 🆔 Usuario
+   */
+  id:
+    number;
 
-  name: string | null;
 
-  email: string;
+  /**
+   * 👤 Nombre visible
+   */
+  name:
+    string | null;
 
-  role: string;
+
+  /**
+   * 📧 Email login
+   */
+  email:
+    string;
+
+
+  /**
+   * 👑 Rol sistema
+   *
+   * Posibles:
+   *
+   * admin
+   * rrhh
+   * supervisor
+   * employee
+   */
+  role:
+    string;
+
 }
 
+
+
+/* ========================================================= */
+/* 🔐 RESPUESTA LOGIN                                         */
+/* ========================================================= */
+
 /**
- * 🔐 Respuesta login backend
+ * Respuesta esperada
+ * del backend
+ *
+ * Ejemplo:
+ *
+ * {
+ *   success:true,
+ *
+ *   data:{
+ *
+ *      user:{...},
+ *
+ *      token:"JWT"
+ *   }
+ * }
  */
 export interface LoginResponse {
 
-  success: boolean;
+  /**
+   * Resultado
+   */
+  success:
+    boolean;
 
+
+
+  /**
+   * Payload login
+   */
   data: {
 
-    user: AuthUser;
+    /**
+     * 👤 Usuario
+     */
+    user:
+      AuthUser;
 
-    token: string;
+
+    /**
+     * 🎟 JWT
+     */
+    token:
+      string;
+
   };
+
 }
