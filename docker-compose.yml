@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: time_attendance_db
+
+    environment:
+      POSTGRES_USER: time_tracking_user
+      POSTGRES_PASSWORD: fichaje_pass
+      POSTGRES_DB: time_tracking_db
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+volumes:
+  postgres_data:

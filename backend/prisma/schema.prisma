@@ -1,0 +1,297 @@
+// Generador del cliente Prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+/**
+ * 🗄 Fuente de datos PostgreSQL
+ */
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/**
+ * 👤 USER
+ * Usuario que puede iniciar sesión
+ */
+model User {
+
+  id        Int      @id @default(autoincrement())
+
+  email     String   @unique
+  password  String
+
+  /**
+   * 🔐 Roles del sistema
+   *
+   * employee   → empleado común
+   * supervisor → supervisor
+   * rrhh       → recursos humanos
+   * admin      → administrador
+   */
+  role      String   @default("employee")
+
+  createdAt DateTime @default(now())
+
+  /**
+   * 🕒 Fichadas
+   */
+  attendances Attendance[]
+
+
+  /**
+   * 🚫 Ausencias
+   */
+  absences Absence[]
+
+
+  /**
+   * 🔗 Relación 1 a 1 con Employee
+   */
+  employee Employee?
+}
+
+/**
+ * 🧑 EMPLOYEE
+ * Información laboral del empleado
+ */
+model Employee {
+
+  id        Int      @id @default(autoincrement())
+
+  /**
+   * 👤 Datos reales del empleado
+   */
+  name      String
+  dni       String   @unique
+  position  String
+
+  /**
+   * 🗓️ Turno asignado
+   */
+  shiftId Int?
+
+  shift Shift? @relation(fields: [shiftId], references: [id])
+
+  hireDate  DateTime @default(now())
+
+  /**
+   * 🔗 Relación con User
+   */
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id])
+}
+
+
+
+/**
+ * 🗓️ SHIFT
+ * Turno laboral
+ */
+model Shift {
+
+  /**
+   * 🆔 ID
+   */
+  id Int @id @default(autoincrement())
+
+  /**
+   * 🏷️ Nombre del turno
+   *
+   * Ej:
+   * - Mañana
+   * - Tarde
+   * - Noche
+   */
+  name String
+
+  /**
+   * 🕒 Hora entrada esperada
+   *
+   * Ej:
+   * "08:00"
+   */
+  startTime String
+
+  /**
+   * 🕒 Hora salida esperada
+   *
+   * Ej:
+   * "17:00"
+   */
+  endTime String
+
+  /**
+   * ⏰ Tolerancia llegada tarde
+   *
+   * Minutos permitidos
+   */
+  lateToleranceMinutes Int @default(10)
+
+   /**
+   * 🚫 Tiempo máximo antes
+   * de considerarlo ausente
+   *
+   * Ej:
+   *
+   * Entrada:
+   * 08:00
+   *
+   * Valor:
+   * 60
+   *
+   * Resultado:
+   * 09:00 = AUSENTE
+   */
+  absenceAfterMinutes Int @default(60)
+
+  /**
+   * ⏰ Tolerancia salida anticipada
+   */
+  earlyExitToleranceMinutes Int @default(5)
+
+  /**
+   * 📅 Fecha creación
+   */
+  createdAt DateTime @default(now())
+
+  /**
+   * 👥 Empleados asignados
+   */
+  employees Employee[]
+}
+
+/**
+ * 🕒 ATTENDANCE
+ * Fichajes
+ */
+model Attendance {
+
+  id        Int      @id @default(autoincrement())
+
+  /**
+   * 🔗 Relación con User
+   */
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  /**
+   * ⏱ Horarios
+   */
+  checkIn  DateTime @default(now())
+  checkOut DateTime?
+
+  createdAt DateTime @default(now())
+
+  /**
+   * ⏱ Minutos trabajados
+   */
+  workedMinutes Int?
+
+  /**
+  * ⏰ Llegó tarde
+  */
+  isLate Boolean @default(false)
+
+  /**
+  * ⏱ Minutos tarde
+  */
+  lateMinutes Int @default(0)
+
+  /**
+   * 🚪 Salida anticipada
+   */
+  isEarlyExit Boolean @default(false)
+
+  /**
+   * ⏱ Minutos faltantes
+   */
+  earlyExitMinutes Int @default(0)
+
+  /**
+   * ✔ Jornada cumplida
+   */
+  completedShift Boolean @default(false)
+  /**
+  * ⏫ Horas extra
+  *
+  * Minutos trabajados por encima
+  * del horario esperado
+  */
+  extraMinutes Int @default(0)
+
+  /**
+  * ✔ Tiene horas extra
+  */
+  hasExtraTime Boolean @default(false)
+
+  /**
+  * 📋 Estado diario
+  *
+  * Valores posibles:
+  *
+  * PRESENT
+  * LATE
+  * EARLY_EXIT
+  * ABSENT
+  * EXTRA_TIME
+  */
+  dailyStatus String  @default("PRESENT")
+
+
+
+
+
+
+
+  
+
+  /**
+   * 🤖 Cerrado automáticamente
+   *
+   * true:
+   * el sistema cerró la jornada
+   *
+   * false:
+   * el usuario hizo checkOut normal
+   */
+  autoClosed Boolean @default(false)
+
+  /**
+   * 🕒 Fecha del cierre automático
+   */
+  autoClosedAt DateTime?
+}
+
+
+/**
+ * 🚫 ABSENCE
+ *
+ * Ausencias automáticas
+ * o justificadas
+ */
+model Absence {
+  id Int @id  @default(autoincrement())
+  /**
+   * Usuario afectado
+   */
+  userId Int
+  user User  @relation(fields:[userId],references:[id])
+
+  /**
+   * Fecha ausencia
+   */
+  date DateTime
+
+  /**
+   * Motivo
+   */
+  reason String?
+
+  /**
+   * Justificada
+   */
+  justified Boolean @default(false)
+  createdAt DateTime @default(now())
+}
