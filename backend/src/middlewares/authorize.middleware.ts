@@ -1,44 +1,107 @@
-import {
-  Request,
-  Response,
-  NextFunction,
-} from "express";
+/* ========================================================= */
+/* 📄 ROLE MIDDLEWARE                                        */
+/* ========================================================= */
 
 /**
- * 🔐 Middleware de autorización por roles
+ * Middleware de autorización
+ * basado en roles
  *
- * Permite restringir rutas
- * según el role del usuario.
+ * Responsabilidades:
  *
- * Ejemplo:
+ * ✔ Validar usuario autenticado
+ * ✔ Restringir acceso por rol
+ * ✔ Bloquear accesos no autorizados
+ * ✔ Permitir rutas protegidas
  *
- * authorizeRoles(["admin"])
+ * Ejemplos:
  *
- * authorizeRoles(["admin", "rrhh"])
+ * Solo ADMIN:
+ *
+ * authorizeRoles([
+ *   "admin"
+ * ])
+ *
+ * ADMIN + RRHH:
+ *
+ * authorizeRoles([
+ *   "admin",
+ *   "rrhh"
+ * ])
+ *
+ * ADMIN + SUPERVISOR:
+ *
+ * authorizeRoles([
+ *   "admin",
+ *   "supervisor"
+ * ])
+ *
+ * Flujo:
+ *
+ * 1️⃣ Obtener usuario desde JWT
+ * 2️⃣ Verificar autenticación
+ * 3️⃣ Validar rol permitido
+ * 4️⃣ Autorizar acceso
  */
+
+
+/* ========================================================= */
+/* 📦 IMPORTS                                                */
+/* ========================================================= */
+
+import {
+
+  Request,
+
+  Response,
+
+  NextFunction,
+
+}
+
+from "express";
+
+
+/* ========================================================= */
+/* 🔐 AUTORIZACIÓN POR ROLES                                */
+/* ========================================================= */
+
 export const authorizeRoles = (
+
   allowedRoles: string[]
+
 ) => {
 
   /**
-   * Middleware real
+   * Middleware interno
    */
   return (
+
     req: Request,
+
     res: Response,
+
     next: NextFunction
+
   ) => {
 
     /**
+     * =====================================
      * 👤 Usuario autenticado
+     * =====================================
      *
-     * Viene desde authMiddleware
+     * Inyectado desde:
+     *
+     * authMiddleware
      */
     const user =
       (req as any).user;
 
+
+
     /**
-     * ❌ Seguridad extra
+     * =====================================
+     * ❌ Usuario inexistente
+     * =====================================
      */
     if (!user) {
 
@@ -51,13 +114,19 @@ export const authorizeRoles = (
       });
     }
 
+
+
     /**
-     * ❌ Verificar permisos
+     * =====================================
+     * 🚫 Rol inválido
+     * =====================================
      */
     if (
+
       !allowedRoles.includes(
         user.role
       )
+
     ) {
 
       return res.status(403).json({
@@ -69,9 +138,15 @@ export const authorizeRoles = (
       });
     }
 
+
+
     /**
-     * ✅ Permiso concedido
+     * =====================================
+     * ✅ Acceso permitido
+     * =====================================
      */
     next();
+
   };
+
 };
