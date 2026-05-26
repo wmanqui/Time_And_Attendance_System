@@ -1,19 +1,109 @@
+# ============================================================
+# 🐳 DOCKER COMPOSE
+# ============================================================
+#
+# Infraestructura del proyecto:
+#
+# ✔ PostgreSQL 16
+# ✔ Persistencia mediante volumen
+# ✔ Compatible con Prisma ORM
+# ✔ Preparado para migraciones
+#
+# Uso:
+#
+# Levantar:
+#
+# docker compose up -d
+#
+# Detener:
+#
+# docker compose down
+#
+# Eliminar BD completa:
+#
+# docker compose down -v
+#
+# Ver contenedor:
+#
+# docker ps
+#
+# Prisma:
+#
+# cd backend
+#
+# npx prisma migrate deploy
+#
+# o
+#
+# npx prisma migrate dev
+#
+# ============================================================
+
 services:
+
+  # ==========================================================
+  # 🗄 POSTGRESQL
+  # ==========================================================
   postgres:
+
     image: postgres:16
-    container_name: time_attendance_db
+
+    container_name:
+      time_attendance_db
+
+    restart:
+      unless-stopped
 
     environment:
-      POSTGRES_USER: time_tracking_user
-      POSTGRES_PASSWORD: fichaje_pass
-      POSTGRES_DB: time_tracking_db
+
+      # ------------------------------------------------------
+      # Usuario BD
+      # ------------------------------------------------------
+      POSTGRES_USER:
+        time_tracking_user
+
+      # ------------------------------------------------------
+      # Password BD
+      # ------------------------------------------------------
+      POSTGRES_PASSWORD:
+        fichaje_pass
+
+      # ------------------------------------------------------
+      # Nombre BD
+      # ------------------------------------------------------
+      POSTGRES_DB:
+        time_tracking_db
 
     ports:
+
+      # Host : Contenedor
       - "5433:5432"
 
     volumes:
+
+      # ------------------------------------------------------
+      # Persistencia
+      # ------------------------------------------------------
       - postgres_data:/var/lib/postgresql/data
-      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+    healthcheck:
+
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U time_tracking_user"
+        ]
+
+      interval: 10s
+
+      timeout: 5s
+
+      retries: 5
+
+# ============================================================
+# 💾 VOLUMEN PERSISTENTE
+# ============================================================
 
 volumes:
+
   postgres_data:
