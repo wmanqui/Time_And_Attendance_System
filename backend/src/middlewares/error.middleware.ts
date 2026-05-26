@@ -1,84 +1,216 @@
+/* ========================================================= */
+/* 📄 ERROR MIDDLEWARE                                       */
+/* ========================================================= */
+
 /**
- * error.middleware.ts
- * Middleware global de manejo de errores
+ * Middleware global de manejo
+ * de errores del sistema
  *
- * 👉 Este archivo captura TODOS los errores del sistema:
- * - Validaciones (Zod)
- * - Errores de base de datos (Prisma)
- * - Errores inesperados
+ * Responsabilidades:
  *
- * 👉 Se ejecuta automáticamente cuando usamos:
+ * ✔ Capturar errores de validación
+ * ✔ Capturar errores Prisma
+ * ✔ Manejar errores inesperados
+ * ✔ Unificar respuestas HTTP
+ * ✔ Evitar duplicar try/catch
+ * ✔ Centralizar logs
+ *
+ * Errores soportados:
+ *
+ * ┌──────────────────────────────────────┐
+ * │ Zod                                 │
+ * │ -> validaciones                     │
+ * ├──────────────────────────────────────┤
+ * │ Prisma                              │
+ * │ -> UNIQUE                           │
+ * │ -> restricciones BD                 │
+ * ├──────────────────────────────────────┤
+ * │ Genéricos                           │
+ * │ -> errores internos                 │
+ * └──────────────────────────────────────┘
+ *
+ * Flujo:
+ *
+ * Controller
+ *
  * next(error)
+ *
+ * ↓
+ *
+ * errorHandler()
+ *
+ * ↓
+ *
+ * HTTP Response
  */
 
 
-import { Request, Response, NextFunction } from "express";
-import { ZodError, ZodIssue } from "zod";
+/* ========================================================= */
+/* 📦 IMPORTS                                                */
+/* ========================================================= */
 
+import {
+  Request,
+  Response,
+  NextFunction,
+}
+from "express";
+
+import {
+  ZodError,
+  ZodIssue,
+}
+from "zod";
+
+
+/* ========================================================= */
+/* 🚨 GLOBAL ERROR HANDLER                                  */
+/* ========================================================= */
 
 /**
- * 🧠 Middleware de manejo de errores
+ * Middleware global
+ * de errores
  *
- * ⚠️ IMPORTANTE:
- * Express reconoce este middleware como "de errores"
- * porque tiene 4 parámetros (error, req, res, next)
+ * Express reconoce este
+ * middleware porque posee:
+ *
+ * error
+ * req
+ * res
+ * next
  */
 export const errorHandler = (
-  error: any,           // ❌ Error que viene desde cualquier parte del sistema
-  _req: Request,        // 📥 Request (no se usa acá, por eso "_")
-  res: Response,        // 📤 Response para enviar al cliente
-  _next: NextFunction   // ⛓️ Next (no se usa, pero es obligatorio)
+
+  error: any,
+
+  _req: Request,
+
+  res: Response,
+
+  _next: NextFunction
+
 ) => {
-  /**
-   * 🔥 Log en consola para debugging
-   */
-  console.error("🔥 Error capturado:", error);
 
   /**
-   * 🧠 1. ERROR DE VALIDACIÓN (ZOD)
+   * =====================================
+   * 🔥 Log interno
+   * =====================================
    *
-   * 👉 Ocurre cuando los datos del cliente son inválidos
-   * Ejemplo:
-   * - name vacío
-   * - email mal formado
+   * Utilizado para debugging
    */
-  if (error instanceof ZodError) {
+  console.error(
+
+    "🔥 Error capturado:",
+
+    error
+  );
+
+
+
+  /**
+   * =====================================
+   * 🧠 VALIDACIÓN ZOD
+   * =====================================
+   *
+   * Ejemplos:
+   *
+   * ✔ email inválido
+   * ✔ nombre vacío
+   * ✔ password corta
+   */
+  if (
+
+    error instanceof ZodError
+
+  ) {
+
     return res.status(400).json({
+
       success: false,
-      message: "Error de validación",
+
+      message:
+        "Error de validación",
 
       /**
-       * 📋 Transformamos los errores para que sean claros
+       * Convertir errores
+       * a formato amigable
        */
-      errors: error.issues.map((err: ZodIssue) => ({
-        field: err.path[0],      // campo que falló
-        message: err.message,    // mensaje personalizado
-      })),
+      errors:
+
+        error.issues.map(
+
+          (
+            err: ZodIssue
+          ) => ({
+
+            field:
+              err.path[0],
+
+            message:
+              err.message,
+
+          })
+        ),
     });
   }
 
+
+
   /**
-   * 🧠 2. ERROR DE BASE DE DATOS (PRISMA)
+   * =====================================
+   * 🗄 ERROR PRISMA
+   * =====================================
    *
-   * 👉 Código P2002 = violación de campo único (UNIQUE)
-   * Ejemplo:
-   * - email duplicado
+   * Código:
+   *
+   * P2002
+   *
+   * Violación UNIQUE
+   *
+   * Ej:
+   *
+   * email repetido
    */
-  if (error.code === "P2002") {
+  if (
+
+    error.code ===
+    "P2002"
+
+  ) {
+
     return res.status(400).json({
+
       success: false,
-      message: "El email ya está registrado",
+
+      message:
+        "El email ya está registrado",
     });
   }
 
+
+
   /**
-   * 🧠 3. ERROR GENÉRICO
+   * =====================================
+   * 🚨 ERROR INTERNO
+   * =====================================
    *
-   * 👉 Cualquier error no contemplado cae acá
-   * 👉 NO exponemos detalles internos por seguridad
+   * Captura:
+   *
+   * ✔ errores inesperados
+   * ✔ fallos no controlados
+   * ✔ excepciones generales
+   *
+   * Seguridad:
+   *
+   * No exponer detalles
+   * internos del backend
    */
   return res.status(500).json({
+
     success: false,
-    message: "Error interno del servidor",
+
+    message:
+      "Error interno del servidor",
   });
+
 };
