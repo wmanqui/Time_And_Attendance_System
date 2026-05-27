@@ -1,17 +1,110 @@
+/* ========================================================= */
+/* 📄 ATTENDANCE TYPES                                        */
+/* ========================================================= */
+
 /**
- * 📊 Attendance
+ * Tipados compartidos
+ * para asistencias
+ *
+ * Utilizados por:
+ *
+ * ✔ Dashboard
+ * ✔ Historial
+ * ✔ RRHH
+ * ✔ Reportes
+ * ✔ Horas extra
+ * ✔ Ausencias
+ *
+ * Flujo:
+ *
+ * Backend
+ *
+ * ↓
+ *
+ * Attendance Service
+ *
+ * ↓
+ *
+ * API
+ *
+ * ↓
+ *
+ * Frontend
+ */
+
+
+/* ========================================================= */
+/* 📊 ATTENDANCE                                              */
+/* ========================================================= */
+
+/**
+ * Fichaje individual
+ *
+ * Ejemplo:
+ *
+ * Entrada:
+ * 08:00
+ *
+ * Salida:
+ * 17:00
+ *
+ * workedMinutes:
+ * 540
+ *
+ * ⚠ FUTURO:
+ *
+ * Este modelo crecerá con:
+ *
+ * isLate
+ * lateMinutes
+ * isEarlyExit
+ * extraMinutes
+ * dailyStatus
+ * autoClosed
  */
 export interface Attendance {
 
-  id: number;
+  /**
+   * 🆔 Fichaje
+   */
+  id:
+    number;
 
-  userId: number;
 
-  checkIn: string;
+  /**
+   * 👤 Usuario
+   */
+  userId:
+    number;
 
-  checkOut: string | null;
 
-  createdAt: string;
+  /**
+   * 🟢 Entrada
+   */
+  checkIn:
+    string;
 
-  workedMinutes: number | null;
+
+  /**
+   * 🔴 Salida
+   */
+  checkOut:
+    string | null;
+
+
+  /**
+   * 📅 Fecha creación
+   */
+  createdAt:
+    string;
+
+
+  /**
+   * ⏱ Tiempo trabajado
+   *
+   * Minutos
+   */
+  workedMinutes:
+    number | null;
+
 }
