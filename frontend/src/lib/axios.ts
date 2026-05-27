@@ -1,50 +1,167 @@
-import axios from "axios";
+/* ========================================================= */
+/* 📄 AXIOS CLIENT                                             */
+/* ========================================================= */
 
 /**
- * 🌐 Instancia global Axios
+ * Cliente HTTP global
+ * del frontend
+ *
+ * Responsabilidades:
+ *
+ * ✔ Configurar backend
+ * ✔ Adjuntar JWT
+ * ✔ Centralizar requests
+ * ✔ Compartir configuración
+ *
+ * Flujo:
+ *
+ * Page
+ *
+ * ↓
+ *
+ * Service
+ *
+ * ↓
+ *
+ * Axios
+ *
+ * ↓
+ *
+ * Backend API
+ *
+ * Endpoints futuros:
+ *
+ * auth
+ * attendance
+ * employees
+ * rrhh
+ * shifts
+ * reports
  */
-const api = axios.create({
+
+
+/* ========================================================= */
+/* 📦 IMPORTS                                                 */
+/* ========================================================= */
+
+import axios
+from "axios";
+
+
+/* ========================================================= */
+/* 🌐 INSTANCIA AXIOS                                         */
+/* ========================================================= */
+
+/**
+ * Cliente compartido
+ *
+ * Backend actual:
+ *
+ * localhost:3001
+ *
+ * ⚠ FUTURO:
+ *
+ * mover a:
+ *
+ * .env
+ */
+const api =
+axios.create({
 
   /**
-   * 🔗 Backend URL
+   * 🔗 URL backend
    */
-  baseURL: "http://localhost:3001",
+  baseURL:
+
+    "http://localhost:3001",
+
 });
 
+
+
+/* ========================================================= */
+/* 🔐 REQUEST INTERCEPTOR                                     */
+/* ========================================================= */
+
 /**
- * 🔐 Interceptor Request
+ * Se ejecuta:
  *
- * Se ejecuta ANTES de cada request
+ * ANTES de cada request
+ *
+ * Responsabilidades:
+ *
+ * ✔ Leer JWT
+ * ✔ Agregar Authorization
+ *
+ * Resultado:
+ *
+ * Authorization:
+ *
+ * Bearer TOKEN
  */
 api.interceptors.request.use(
 
-  (config) => {
+  (
+    config
+  ) => {
 
     /**
-     * 📦 Obtener JWT
+     * =============================
+     * 📦 OBTENER TOKEN
+     * =============================
      */
     const token =
-      localStorage.getItem("token");
+
+      localStorage.getItem(
+        "token"
+      );
+
+
 
     /**
-     * ✅ Si existe token
+     * =============================
+     * 🔐 AGREGAR JWT
+     * =============================
      */
     if (token) {
 
-      /**
-       * 🔐 Agregar Authorization Header
-       */
       config.headers.Authorization =
-        `Bearer ${token}`;
+
+      `Bearer ${token}`;
+
     }
 
+
+
+    /**
+     * ✅ Continuar request
+     */
     return config;
+
   },
 
-  (error) => {
 
-    return Promise.reject(error);
+
+  /**
+   * =============================
+   * ❌ ERROR REQUEST
+   * =============================
+   */
+  (
+    error
+  ) => {
+
+    return Promise.reject(
+      error
+    );
+
   }
+
 );
+
+
+/* ========================================================= */
+/* 📤 EXPORT CLIENT                                           */
+/* ========================================================= */
 
 export default api;
