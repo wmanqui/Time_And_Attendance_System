@@ -1,5 +1,61 @@
 "use client";
 
+
+
+"use client";
+
+/* ========================================================= */
+/* 📄 DASHBOARD COMPONENT                                    */
+/* ========================================================= */
+
+/**
+ * Dashboard principal del sistema
+ * de fichaje.
+ *
+ * Responsabilidades:
+ *
+ * ✔ Mostrar usuario autenticado
+ * ✔ Mostrar estado laboral actual
+ * ✔ Ejecutar Check-In
+ * ✔ Ejecutar Check-Out
+ * ✔ Cargar asistencia activa
+ * ✔ Mostrar panel administrador
+ * ✔ Manejar navegación
+ * ✔ Ejecutar logout
+ *
+ * Componentes utilizados:
+ *
+ * ✔ UserInfo
+ * ✔ RRHHSummary
+ *
+ * Servicios:
+ *
+ * ✔ attendance.service
+ * ✔ rrhh.service
+ *
+ * Flujo:
+ *
+ * AuthContext
+ *      ↓
+ * Dashboard
+ *      ↓
+ * Attendance API
+ *      ↓
+ * Actualización UI
+ */
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* ========================================================= */
 /* 📦 IMPORTS */
 /* ========================================================= */
@@ -52,7 +108,8 @@ getDailySummary
 from "@/services/rrhh.service";
 
 
-
+import UserInfo
+from "./UserInfo";
 
 
 /* ========================================================= */
@@ -325,18 +382,9 @@ export default function Dashboard() {
 
         <div className="mt-6">
 
-          <p className="text-lg">
-            Bienvenido:
-          </p>
-
-          <p
-            className="
-              text-2xl
-              font-semibold
-            "
-          >
-            {user?.name}
-          </p>
+          <UserInfo
+            user={user}
+          />
 
           {/* ============================================= */}
           {/* 🛡️ PANEL ADMIN */}
